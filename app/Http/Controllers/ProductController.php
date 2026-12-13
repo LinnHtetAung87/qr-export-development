@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+use App\Models\Category;
+use App\Models\Collection;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\SubCategory;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -15,20 +19,104 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class ProductController extends Controller
 {
-    public function __construct()
+    public function index(Request $request)
     {
-        $data = Product::with('productImages')->orderBy('id', 'DESC')->paginate(5);
-        view()->share('data', $data);
-    }
-
-    public function index()
-    {
-        return view('admin.products.index');
+        $query = Product::with(['productImages', 'category', 'subCategory', 'collection']);
+        if ($request->filled('search')) {
+            $term = '%' . $request->search . '%';
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', $term)->orWhere('uuid', 'like', $term);
+            });
+        }
+        if ($request->filled('currency')) {
+            $query->where('currency', $request->currency);
+        }
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+        $sort = in_array($request->sort, ['name', 'price', 'created_at']) ? $request->sort : 'created_at';
+        $direction = $request->direction === 'asc' ? 'asc' : 'desc';
+        $data = $query->orderBy($sort, $direction)->paginate(10)->withQueryString();
+        $categories = Category::orderBy('name')->get();
+        return view('admin.products.index', compact('data', 'categories'));
     }
 
     public function create()
     {
-        return view('admin.products.create');
+        $categories = Category::orderBy('name')->get();
+        $subCategories = SubCategory::orderBy('name')->get();
+        $collections = Collection::orderBy('name')->get();
+        return view('admin.products.create', compact('categories', 'subCategories', 'collections'));
+    }
+
+    public function exportCsv()
+    {
+        $products = Product::with('category')->orderBy('id')->get();
+        $handle = fopen('php://temp', 'r+');
+        fputcsv($handle, ['name', 'price', 'currency', 'category', 'uuid', 'created_at']);
+        foreach ($products as $product) {
+            fputcsv($handle, [$product->name, $product->price, $product->currency,
+                $product->category ? $product->category->name : '', $product->uuid, $product->created_at]);
+        }
+        rewind($handle);
+        $csv = stream_get_contents($handle);
+        fclose($handle);
+        ActivityLog::record('product.export', $products->count() . ' products');
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="products.csv"',
+        ]);
+    }
+
+    public function importCsv(Request $request)
+    {
+        $request->validate(['csv_file' => 'required|file|max:5120']);
+        $handle = fopen($request->file('csv_file')->getRealPath(), 'r');
+        $header = fgetcsv($handle);
+        $map = [];
+        foreach ((array) $header as $i => $col) {
+            $map[strtolower(trim($col))] = $i;
+        }
+        $created = 0; $skipped = 0;
+        while (($row = fgetcsv($handle)) !== false) {
+            $name = isset($map['name'], $row[$map['name']]) ? trim($row[$map['name']]) : '';
+            $price = isset($map['price'], $row[$map['price']]) ? trim($row[$map['price']]) : '';
+            if ($name === '' || ! is_numeric($price)) { $skipped++; continue; }
+            $product = new Product();
+            $product->uuid = Uuid::uuid4()->toString();
+            $product->name = $name;
+            $product->price = $price;
+            $product->currency = isset($map['currency'], $row[$map['currency']]) && trim($row[$map['currency']]) !== ''
+                ? trim($row[$map['currency']]) : 'MMK';
+            if (isset($map['category'], $row[$map['category']]) && trim($row[$map['category']]) !== '') {
+                $catName = trim($row[$map['category']]);
+                $category = Category::firstOrCreate(
+                    ['slug' => \Illuminate\Support\Str::slug($catName) ?: 'category'],
+                    ['name' => $catName]
+                );
+                $product->category_id = $category->id;
+            }
+            $product->product_pdf = $this->uniqueProductPdfNumber();
+            $product->save();
+            $created++;
+        }
+        fclose($handle);
+        ActivityLog::record('product.import', $created . ' created, ' . $skipped . ' skipped');
+        return redirect()->route('admin.product.index')
+            ->with('success', "CSV import done: {$created} created, {$skipped} skipped.");
+    }
+
+    public function labels(Request $request)
+    {
+        $request->validate(['ids' => 'required|array', 'ids.*' => 'integer']);
+        $products = Product::whereIn('id', $request->ids)->orderBy('name')->get();
+        foreach ($products as $product) {
+            $product->qr_svg = base64_encode(QrCode::format('svg')->size(120)
+                ->generate(config('app.url') . '/qr/' . $product->id));
+        }
+        $html = view('admin.products.labels', compact('products'))->render();
+        ActivityLog::record('product.labels', $products->count() . ' labels');
+        return $this->burmesePdf($html, 'qr-labels.pdf');
     }
 
     public function store(Request $request)
@@ -37,6 +125,9 @@ class ProductController extends Controller
             'name' => 'required|max:255',
             'price' => 'required|numeric|min:0',
             'currency' => 'required',
+            'category_id' => 'nullable|exists:categories,id',
+            'sub_category_id' => 'nullable|exists:sub_categories,id',
+            'collection_id' => 'nullable|exists:collections,id',
             'images.*' => 'nullable|image|max:5120',
         ]);
 
@@ -45,10 +136,14 @@ class ProductController extends Controller
         $product->name = $request->name;
         $product->price = $request->price;
         $product->currency = $request->currency;
+        $product->category_id = $request->category_id ?: null;
+        $product->sub_category_id = $request->sub_category_id ?: null;
+        $product->collection_id = $request->collection_id ?: null;
         $product->product_pdf = $this->uniqueProductPdfNumber();
         $product->save();
 
         $this->saveImages($request, $product);
+        ActivityLog::record('product.create', $product->name);
 
         return redirect()->route('admin.product.index')->with('success', 'Product created successfully.');
     }
@@ -56,7 +151,10 @@ class ProductController extends Controller
     public function edit($uuid)
     {
         $data = Product::with('productImages')->where('uuid', $uuid)->firstOrFail();
-        return view('admin.products.edit', compact('data'));
+        $categories = Category::orderBy('name')->get();
+        $subCategories = SubCategory::orderBy('name')->get();
+        $collections = Collection::orderBy('name')->get();
+        return view('admin.products.edit', compact('data', 'categories', 'subCategories', 'collections'));
     }
 
     public function update(Request $request, $id)
@@ -65,6 +163,9 @@ class ProductController extends Controller
             'name' => 'required|max:255',
             'price' => 'required|numeric|min:0',
             'currency' => 'nullable',
+            'category_id' => 'nullable|exists:categories,id',
+            'sub_category_id' => 'nullable|exists:sub_categories,id',
+            'collection_id' => 'nullable|exists:collections,id',
             'images.*' => 'nullable|image|max:5120',
         ]);
 
@@ -75,9 +176,13 @@ class ProductController extends Controller
         if ($request->filled('currency')) {
             $product->currency = $request->currency;
         }
+        $product->category_id = $request->category_id ?: null;
+        $product->sub_category_id = $request->sub_category_id ?: null;
+        $product->collection_id = $request->collection_id ?: null;
         $product->save();
 
         $this->saveImages($request, $product);
+        ActivityLog::record('product.update', $product->name);
 
         return redirect()->route('admin.product.index')->with('success', 'Product updated successfully');
     }
@@ -91,7 +196,9 @@ class ProductController extends Controller
         foreach ($product->productImages as $image) {
             Storage::disk('public')->delete($image->image);
         }
+        $name = $product->name;
         $product->delete();
+        ActivityLog::record('product.delete', $name);
 
         return redirect()->route('admin.product.index')->with('success', 'Product deleted successfully.');
     }

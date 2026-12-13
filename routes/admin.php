@@ -12,7 +12,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\PermissionController;
-use App\Http\Controllers\SubCateoryController;
+use App\Http\Controllers\SubCategoryController;
+use App\Http\Controllers\ActivityLogController;
 
 
 
@@ -44,6 +45,19 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
     Route::resource('role',RoleController::class);
     Route::resource('permission',PermissionController::class);
     Route::resource('product',ProductController::class);
+    Route::resource('category',CategoryController::class);
+    Route::resource('subcategory',SubCategoryController::class);
+    Route::resource('collection',CollectionController::class);
+    Route::get('/products-export-csv',[ProductController::class,'exportCsv'])->name('product.export');
+    Route::post('/products-import-csv',[ProductController::class,'importCsv'])->name('product.import');
+    Route::post('/products-labels',[ProductController::class,'labels'])->name('product.labels');
+    Route::get('/activity-log',[ActivityLogController::class,'index'])->name('activity.index');
+    Route::get('/locale/{locale}', function ($locale) {
+        if (in_array($locale, ['en', 'my'])) {
+            session(['locale' => $locale]);
+        }
+        return back();
+    })->name('locale');
 
 
 

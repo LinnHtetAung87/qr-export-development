@@ -1,0 +1,35 @@
+<x-admin>
+    @section('title'){{ 'Category' }}@endsection
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Category Table</h3>
+            <div class="card-tools"><a href="{{ route('admin.category.create') }}" class="btn btn-sm btn-info">{{ __('admin.new') }}</a></div>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-striped">
+                <thead><tr><th>No.</th><th>{{ __('admin.name') }}</th><th>Slug</th><th>Products</th><th colspan="2">{{ __('admin.action') }}</th></tr></thead>
+                <tbody>
+                    @forelse ($data as $index => $item)
+                        <tr>
+                            <td>{{ $data->firstItem() + $index }}</td>
+                            <td>{{ $item->name }}</td>
+                            <td>{{ $item->slug }}</td>
+                            
+                            <td>{{ $item->products()->count() }}</td>
+                            <td><a href="{{ route('admin.category.edit', $item->id) }}" class="btn btn-sm btn-primary"><i class="far fa-edit"></i></a></td>
+                            <td>
+                                <form action="{{ route('admin.category.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Are sure want to delete?')">
+                                    @method('DELETE') @csrf
+                                    <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash-alt"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7" class="text-center bg-danger">Category not created</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">{{ $data->links() }}</div>
+    </div>
+</x-admin>

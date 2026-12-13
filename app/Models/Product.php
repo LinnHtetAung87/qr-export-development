@@ -21,10 +21,15 @@ class Product extends Model
         'price',
         'uuid',
         'product_pdf',
+        'currency',
     ];
 
     public function productImages()
     {
         return $this->hasMany(ProductImage::class);
     }
+
+    public function category() { return $this->belongsTo(Category::class); }
+    public function subCategory() { return $this->belongsTo(SubCategory::class); }
+    public function collection() { return $this->belongsTo(Collection::class); }
 }

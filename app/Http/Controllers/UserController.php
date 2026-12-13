@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -51,7 +52,8 @@ class UserController extends Controller
             'name' => 'required|unique:users,name',
             'email' => 'required|unique:users,email',
 
-            'profile_photo' => 'image|max:2048', // Adjust validation rules as needed
+            'password' => 'required|min:8',
+            'profile_photo' => 'nullable|image|max:2048',
 
 
 
@@ -63,6 +65,7 @@ class UserController extends Controller
             $user->password = Hash::make($request->password);
             $user->assignRole($request->input('roles'));
             $user->save();
+            ActivityLog::record('user.create', $user->email);
             $msg = 'User created successfully.';
 
 
@@ -122,6 +125,7 @@ class UserController extends Controller
             $user->save();
 
             $user = User::all();
+            ActivityLog::record('user.update', $request->email);
             $msg = 'User updated successfully.';
 
 
@@ -140,7 +144,9 @@ class UserController extends Controller
      */
      public function destroy($id, Request $request)
      {
+        $deleted = User::find(decrypt($id));
         User::where('id',decrypt($id))->delete();
+        ActivityLog::record('user.delete', $deleted ? $deleted->email : (string) $id);
         return redirect()->route('admin.user.index')->with('error','User deleted successfully.');
      }
 }

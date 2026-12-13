@@ -79,6 +79,40 @@
 
 
 
+
+                                <div class="col-lg-4">
+                                    <div class="form-group">
+                                        <label class="form-label">{{ __('admin.category') }}</label>
+                                        <select name="category_id" class="form-control">
+                                            <option value="">-</option>
+                                            @foreach ($categories as $cat)
+                                                <option value="{{ $cat->id }}" @selected(old('category_id', $data->category_id ?? null) == $cat->id)>{{ $cat->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="form-group">
+                                        <label class="form-label">{{ __('admin.sub_categories') }}</label>
+                                        <select name="sub_category_id" class="form-control">
+                                            <option value="">-</option>
+                                            @foreach ($subCategories as $sub)
+                                                <option value="{{ $sub->id }}" @selected(old('sub_category_id', $data->sub_category_id ?? null) == $sub->id)>{{ $sub->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="form-group">
+                                        <label class="form-label">{{ __('admin.collections') }}</label>
+                                        <select name="collection_id" class="form-control">
+                                            <option value="">-</option>
+                                            @foreach ($collections as $col)
+                                                <option value="{{ $col->id }}" @selected(old('collection_id', $data->collection_id ?? null) == $col->id)>{{ $col->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
                                 <div class="col-lg-12">
                                     <div class="form-group">
                                         <label for="images" class="form-label">Product Images</label>

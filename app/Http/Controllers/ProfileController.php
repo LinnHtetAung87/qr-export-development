@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -32,38 +33,24 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        // dd($request->post());
-        // dd($request->user());
-
-
+        $request->validate(['profile_image' => 'nullable|image|max:5120']);
+        $user = $request->user();
+        $profile_image = $user->profile_image;
         if ($request->hasFile('profile_image')) {
-            $file = $request->file('profile_image');
-            $name = uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path() . '/storage/image/', $name);
-            $profile_image = '/storage/image/' . $name;
-        }else{
-            $profile_image = $request->old_profile_image;
+            if ($profile_image && str_starts_with($profile_image, 'storage/')) {
+                Storage::disk('public')->delete(substr($profile_image, 8));
+            }
+            $path = $request->file('profile_image')->store('profile', 'public');
+            $profile_image = 'storage/' . $path;
         }
-
-
-
-        $request->user()->fill($request->validated());
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $user->fill($request->validated());
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
         }
-
-        User::where('id', $request->user()->id)->update(['mode'=>$request->mode , 'profile_image'=>$profile_image]);
-
-        $request->user()->save();
-
+        $user->mode = $request->mode ?: ($user->mode ?: 'dark');
+        $user->profile_image = $profile_image;
+        $user->save();
         return redirect()->route('admin.profile.edit')->with('status', 'profile-updated');
-
-        User::where('id', $request->user()->id)->update(['mode'=>$request->mode]);
-
-        $request->user()->save();
-
-        return Redirect::route('admin.profile.edit')->with('status', 'profile-updated');
-
     }
 
     /**
@@ -90,7 +77,11 @@ class ProfileController extends Controller
 
     public function removeProfilePhoto($user_id)
     {
-        $user = User::where('id', $user_id)->first();
+        $user = User::where('id', $user_id)->firstOrFail();
+        abort_unless(auth()->id() === $user->id || auth()->user()->hasRole('admin'), 403);
+        if ($user->profile_image && str_starts_with($user->profile_image, 'storage/')) {
+            Storage::disk('public')->delete(substr($user->profile_image, 8));
+        }
         $user->profile_image = null;
         $user->save();
         return redirect()->back()->with('success', 'Profile photo removed successfully.');

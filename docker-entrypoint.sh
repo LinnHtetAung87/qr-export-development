@@ -14,19 +14,28 @@ sed -i 's|^APP_ENV=.*|APP_ENV=production|' .env
 sed -i 's|^APP_DEBUG=.*|APP_DEBUG=false|' .env
 sed -i 's|^APP_URL=.*|APP_URL=https://qr-export-development.onrender.com|' .env
 sed -i 's|^LOG_CHANNEL=.*|LOG_CHANNEL=stderr|' .env
-sed -i 's|^DB_CONNECTION=.*|DB_CONNECTION=sqlite|' .env
-sed -i 's|^DB_DATABASE=.*|DB_DATABASE=/var/www/html/database/database.sqlite|' .env
+if [ -n "$DATABASE_URL" ]; then
+    # Persistent Postgres (Neon) via Render env var
+    sed -i 's|^DB_CONNECTION=.*|DB_CONNECTION=pgsql|' .env
+else
+    sed -i 's|^DB_CONNECTION=.*|DB_CONNECTION=sqlite|' .env
+    sed -i 's|^DB_DATABASE=.*|DB_DATABASE=/var/www/html/database/database.sqlite|' .env
+fi
 
 # Generate APP_KEY if missing (the missing key caused HTTP 500 on every request)
 if ! grep -q '^APP_KEY=base64:' .env; then
     php artisan key:generate --force
 fi
 
-# SQLite database inside the container (demo data resets on redeploy)
-touch database/database.sqlite
+if [ -z "$DATABASE_URL" ]; then
+    touch database/database.sqlite
+fi
 php artisan migrate --force || true
-# Seed roles/permissions/test users (original login feature)
-php artisan db:seed --force || true
+# Seed roles/permissions/test users only on an empty database
+USER_COUNT=$(php artisan tinker --execute="echo \App\Models\User::count();" 2>/dev/null || echo 0)
+if [ "$USER_COUNT" = "0" ]; then
+    php artisan db:seed --force || true
+fi
 php artisan storage:link || true
 
 # Laravel runtime directories (missing in the image -> session/Blade 500s)
