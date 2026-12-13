@@ -22,8 +22,14 @@ else
     sed -i 's|^DB_DATABASE=.*|DB_DATABASE=/var/www/html/database/database.sqlite|' .env
 fi
 
-# Generate APP_KEY if missing (the missing key caused HTTP 500 on every request)
-if ! grep -q '^APP_KEY=base64:' .env; then
+# APP_KEY: prefer the persistent Render env var so sessions survive redeploys
+if [ -n "$APP_KEY" ]; then
+    if grep -q '^APP_KEY=' .env; then
+        sed -i "s|^APP_KEY=.*|APP_KEY=$APP_KEY|" .env
+    else
+        echo "APP_KEY=$APP_KEY" >> .env
+    fi
+elif ! grep -q '^APP_KEY=base64:' .env; then
     php artisan key:generate --force
 fi
 
