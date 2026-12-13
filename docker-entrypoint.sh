@@ -1,0 +1,29 @@
+#!/bin/sh
+set -e
+cd /var/www/html
+
+# Create .env on first boot (Render service has no env vars configured)
+if [ ! -f .env ]; then
+    cp .env.example .env
+fi
+
+# Production defaults for this Render deployment.
+# Real environment variables set in Render still take precedence over .env.
+sed -i 's|^APP_ENV=.*|APP_ENV=production|' .env
+sed -i 's|^APP_DEBUG=.*|APP_DEBUG=false|' .env
+sed -i 's|^APP_URL=.*|APP_URL=https://qr-export-development.onrender.com|' .env
+sed -i 's|^LOG_CHANNEL=.*|LOG_CHANNEL=stderr|' .env
+sed -i 's|^DB_CONNECTION=.*|DB_CONNECTION=sqlite|' .env
+
+# Generate APP_KEY if missing (the missing key caused HTTP 500 on every request)
+if ! grep -q '^APP_KEY=base64:' .env; then
+    php artisan key:generate --force
+fi
+
+# SQLite database inside the container (demo data resets on redeploy)
+touch database/database.sqlite
+php artisan migrate --force || true
+
+chown -R www-data:www-data storage bootstrap/cache database
+
+exec apache2-foreground

@@ -6,8 +6,8 @@ WORKDIR /var/www/html
 
 # Install required PHP extensions
 RUN apt-get update && apt-get install -y \
-    zip unzip git curl libpng-dev libonig-dev libxml2-dev \
-    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+    zip unzip git curl libpng-dev libonig-dev libxml2-dev libsqlite3-dev \
+    && docker-php-ext-install pdo_mysql pdo_sqlite mbstring exif pcntl bcmath gd
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -33,5 +33,9 @@ RUN cat /etc/apache2/sites-available/000-default.conf
 # Expose port 80
 EXPOSE 80
 
-# Start Apache
-CMD ["apache2-foreground"]
+# Entrypoint: create .env, generate APP_KEY, migrate SQLite, then start Apache
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# Start Apache (via entrypoint)
+CMD ["docker-entrypoint.sh"]
