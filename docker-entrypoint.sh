@@ -24,6 +24,8 @@ fi
 # SQLite database inside the container (demo data resets on redeploy)
 touch database/database.sqlite
 php artisan migrate --force || true
+# Seed roles/permissions/test users (original login feature)
+php artisan db:seed --force || true
 
 # Laravel runtime directories (missing in the image -> session/Blade 500s)
 mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs bootstrap/cache
