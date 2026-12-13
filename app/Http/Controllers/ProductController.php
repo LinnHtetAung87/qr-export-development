@@ -146,8 +146,8 @@ class ProductController extends Controller
             'fontDir' => array_merge($fontDirs, [public_path('fonts')]),
             'fontdata' => $fontData + [
                 'padauk' => [
-                    'R' => 'Padauk-Regular.ttf',
-                    'B' => 'Padauk-Bold.ttf',
+                    'R' => 'Padauk-book.ttf',
+                    'B' => 'Padauk-book.ttf',
                     'useOTL' => 0xFF,
                     'useKashida' => 75,
                 ],
