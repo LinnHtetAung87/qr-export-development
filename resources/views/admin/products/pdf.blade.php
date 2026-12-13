@@ -38,6 +38,7 @@
 
     </style>
     <body>
+        <div style="border: 3px double #000; padding: 20px;">
         <div class="logo_div">
             <img src="{{$imagePath}}" alt="Logo" style="width: 209px; height: 33px; padding-top: 20px;">
             <strong class="date_style">ရက်စွဲ - {{$date}}</strong>
@@ -55,8 +56,9 @@
         </div> <br>
 
         <div class="qr_div">
-            <img src="data:image/png;base64,{{ base64_encode($qrCode) }}" alt="QR Code"><br><br>
+            <img src="data:image/svg+xml;base64,{{ base64_encode($qrCode) }}" width="140" alt="QR Code"><br><br>
             <strong style="text-align: center; padding-top:50px;">စကင်ဖတ်ပါ</strong>
+        </div>
         </div>
     </body>
 </html>

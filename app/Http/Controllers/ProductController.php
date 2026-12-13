@@ -111,7 +111,7 @@ class ProductController extends Controller
         $date = Carbon::parse($product->created_at)->format('d-M-Y');
         $imagePath = public_path('admin/dist/img/phplogo.png');
         $generate_url = config('app.url') . '/qr/' . $product->id;
-        $qrCode = QrCode::size(100)->generate($generate_url);
+        $qrCode = QrCode::format('svg')->size(140)->generate($generate_url);
 
         $html = view('admin.products.pdf', compact('product', 'date', 'imagePath', 'qrCode'))->render();
 
