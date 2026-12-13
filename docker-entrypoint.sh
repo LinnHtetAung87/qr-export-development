@@ -24,6 +24,9 @@ fi
 touch database/database.sqlite
 php artisan migrate --force || true
 
+# Laravel runtime directories (missing in the image -> session/Blade 500s)
+mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs bootstrap/cache
+
 chown -R www-data:www-data storage bootstrap/cache database
 
 exec apache2-foreground
