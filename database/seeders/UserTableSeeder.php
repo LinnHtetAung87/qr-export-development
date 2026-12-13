@@ -19,19 +19,19 @@ class UserTableSeeder extends Seeder
         $userRole = Role::create(['name' => 'user']);
 
 
-        \App\Models\User::factory()->create([
+        \App\Models\User::create([
         'name' => 'Test Admin',
         'email' => 'testnihir@gmail.com',
         'password' => bcrypt('password'),
         ])->assignRole($adminRole);
 
-        \App\Models\User::factory()->create([
+        \App\Models\User::create([
         'name' => 'Test Editor',
         'email' => 'testeditor@gmail.com',
         'password' => bcrypt('password'),
         ])->assignRole($editorRole);
 
-        \App\Models\User::factory()->create([
+        \App\Models\User::create([
         'name' => 'Test User',
         'email' => 'testuser@gmail.com',
         'password' => bcrypt('password'),

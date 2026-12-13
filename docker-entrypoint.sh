@@ -15,6 +15,7 @@ sed -i 's|^APP_DEBUG=.*|APP_DEBUG=false|' .env
 sed -i 's|^APP_URL=.*|APP_URL=https://qr-export-development.onrender.com|' .env
 sed -i 's|^LOG_CHANNEL=.*|LOG_CHANNEL=stderr|' .env
 sed -i 's|^DB_CONNECTION=.*|DB_CONNECTION=sqlite|' .env
+sed -i 's|^DB_DATABASE=.*|DB_DATABASE=/var/www/html/database/database.sqlite|' .env
 
 # Generate APP_KEY if missing (the missing key caused HTTP 500 on every request)
 if ! grep -q '^APP_KEY=base64:' .env; then

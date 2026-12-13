@@ -20,11 +20,7 @@ return new class extends Migration
             $table->string('name');
             $table->double('price',15,2)->unsigned()->default(0);
             $table->string('currency');
-
-            $table->string('name');
-            $table->double('price',15,2)->unsigned()->default(0);
-            $table->string('product_pdf');
-            $table->string('uuid')->unique();
+            $table->string('product_pdf')->nullable();
 
             $table->timestamps();
         });
