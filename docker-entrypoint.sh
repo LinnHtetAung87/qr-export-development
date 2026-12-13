@@ -9,6 +9,7 @@ fi
 
 # Production defaults for this Render deployment.
 # Real environment variables set in Render still take precedence over .env.
+sed -i 's|^APP_NAME=.*|APP_NAME="QR Exporting"|' .env
 sed -i 's|^APP_ENV=.*|APP_ENV=production|' .env
 sed -i 's|^APP_DEBUG=.*|APP_DEBUG=false|' .env
 sed -i 's|^APP_URL=.*|APP_URL=https://qr-export-development.onrender.com|' .env
