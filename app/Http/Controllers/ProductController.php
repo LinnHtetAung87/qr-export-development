@@ -19,6 +19,12 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class ProductController extends Controller
 {
+    public function __construct()
+    {
+        // Catalogue management requires the admin or editor role;
+        // plain/self-registered users have no access.
+        $this->middleware('role:admin|editor');
+    }
     public function index(Request $request)
     {
         $query = Product::with(['productImages', 'category', 'subCategory', 'collection']);

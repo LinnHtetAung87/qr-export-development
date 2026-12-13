@@ -1,11 +1,13 @@
 <nav class="mt-2">
     <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        @role('admin|editor')
         <li class="nav-item">
             <a href="{{ route('admin.dashboard') }}" class="nav-link {{ Route::is('admin.dashboard') ? 'active' : '' }}">
                 <i class="nav-icon fas fa-tachometer-alt"></i>
                 <p>{{ __('admin.dashboard') }}</p>
             </a>
         </li>
+        @endrole
         @can('user-access')
             <li class="nav-item">
                 <a href="{{ route('admin.user.index') }}"
@@ -39,6 +41,7 @@
                 </a>
             </li>
         @endcan
+        @role('admin|editor')
         <li class="nav-item">
             <a href="{{ route('admin.product.index') }}"
                 class="nav-link {{ Route::is('admin.product.index') ? 'active' : '' }}">
@@ -66,6 +69,7 @@
                 <p>{{ __('admin.collections') }} <span class="badge badge-secondary right">{{ $CollectionCount ?? 0 }}</span></p>
             </a>
         </li>
+        @endrole
         @role('admin')
         <li class="nav-item">
             <a href="{{ route('admin.activity.index') }}" class="nav-link {{ Route::is('admin.activity.*') ? 'active' : '' }}">

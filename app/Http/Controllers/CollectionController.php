@@ -6,6 +6,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 class CollectionController extends Controller
 {
+    public function __construct()
+    {
+        // Catalogue management requires the admin or editor role;
+        // plain/self-registered users have no access.
+        $this->middleware('role:admin|editor');
+    }
     public function index()
     {
         $data = Collection::orderBy('name')->paginate(10);

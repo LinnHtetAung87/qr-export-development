@@ -16,6 +16,12 @@ class ProfileController extends Controller
 
     public function dashboard()
     {
+        // Dashboard shows catalogue totals/recent products: admin/editor
+        // only. Plain users land on their own profile instead of a 403
+        // (this is the post-login HOME route).
+        if (!auth()->user()->hasAnyRole(['admin', 'editor'])) {
+            return redirect()->route('admin.profile.edit');
+        }
         return view('dashboard');
     }
     /**

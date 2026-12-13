@@ -14,26 +14,23 @@ class UserTableSeeder extends Seeder
      */
     public function run(): void
     {
-        $adminRole = Role::create(['name' => 'admin']);
-        $editorRole = Role::create(['name' => 'editor']);
-        $userRole = Role::create(['name' => 'user']);
+        $adminRole = Role::firstOrCreate(['name' => 'admin']);
+        $editorRole = Role::firstOrCreate(['name' => 'editor']);
+        $userRole = Role::firstOrCreate(['name' => 'user']);
 
 
-        \App\Models\User::create([
+        \App\Models\User::firstOrCreate(['email' => 'testnihir@gmail.com'], [
         'name' => 'Test Admin',
-        'email' => 'testnihir@gmail.com',
         'password' => bcrypt('password'),
         ])->assignRole($adminRole);
 
-        \App\Models\User::create([
+        \App\Models\User::firstOrCreate(['email' => 'testeditor@gmail.com'], [
         'name' => 'Test Editor',
-        'email' => 'testeditor@gmail.com',
         'password' => bcrypt('password'),
         ])->assignRole($editorRole);
 
-        \App\Models\User::create([
+        \App\Models\User::firstOrCreate(['email' => 'testuser@gmail.com'], [
         'name' => 'Test User',
-        'email' => 'testuser@gmail.com',
         'password' => bcrypt('password'),
         ])->assignRole($userRole);
 
@@ -42,15 +39,13 @@ class UserTableSeeder extends Seeder
         $editorPermissions = Permission::whereIn('name', [
         'product-access',
         'product-create',
+        'product-edit',
         'product-delete',
         // Add more permissions specific to Editors here
         ])->get();
 
-        $userPermissions = Permission::whereIn('name', [
-        'product-create',
-        'product-access',
-        // Add more permissions specific to Members here
-        ])->get();
+        // Plain users get no catalogue/admin permissions by default.
+        $userPermissions = collect();
 
         $adminRole->syncPermissions($adminPermissions);
 

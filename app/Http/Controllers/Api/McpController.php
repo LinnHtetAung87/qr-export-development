@@ -18,7 +18,8 @@ use Illuminate\Support\Str;
 /**
  * MCP server: POST /api/mcp
  * JSON-RPC tools/list and tools/call. Read tools are public; write
- * tools (create_product, create_category, delete_product) require the
+ * tools (create_product, create_category, delete_product) and
+ * get_activity_log require the
  * x-admin-password header to match env('ADMIN_PASSWORD') and fail
  * closed (-32001) when that env var is unset/empty. User data is
  * counts only — no emails or passwords are ever returned.
@@ -48,7 +49,7 @@ class McpController extends Controller
             $args = [];
         }
 
-        if (in_array($name, ['create_product', 'create_category', 'delete_product'], true)
+        if (in_array($name, ['create_product', 'create_category', 'delete_product', 'get_activity_log'], true)
             && !$this->isAdmin($request)) {
             return $this->rpcError($id, -32001, 'unauthorized: valid x-admin-password header required');
         }
@@ -169,7 +170,7 @@ class McpController extends Controller
             ],
             [
                 'name' => 'get_activity_log',
-                'description' => 'Recent admin activity log entries (action, description, time; no user emails).',
+                'description' => 'Recent admin activity log entries (action, description, time; no user emails). Requires x-admin-password header.',
                 'inputSchema' => [
                     'type' => 'object',
                     'properties' => [
