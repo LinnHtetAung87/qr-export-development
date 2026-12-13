@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\ProductImage;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Mpdf\Config\ConfigVariables;
+use Mpdf\Config\FontVariables;
+use Mpdf\Mpdf;
 use Ramsey\Uuid\Uuid;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
@@ -111,9 +113,9 @@ class ProductController extends Controller
         $generate_url = config('app.url') . '/qr/' . $product->id;
         $qrCode = QrCode::size(100)->generate($generate_url);
 
-        $pdf = Pdf::loadView('admin.products.pdf', compact('product', 'date', 'imagePath', 'qrCode'));
+        $html = view('admin.products.pdf', compact('product', 'date', 'imagePath', 'qrCode'))->render();
 
-        return $pdf->download($product->uuid . '.pdf');
+        return $this->burmesePdf($html, $product->uuid . '.pdf');
     }
 
     public function product_pdf($uuid)
@@ -124,10 +126,41 @@ class ProductController extends Controller
             'product' => $product,
             'qrcode' => $qrcode,
         ];
-        $pdf = Pdf::loadView('admin.pdf.product-pdf', $data);
+        $html = view('admin.pdf.product-pdf', $data)->render();
         $fileName = sprintf('product[%s].pdf', $uuid);
 
-        return $pdf->download($fileName);
+        return $this->burmesePdf($html, $fileName);
+    }
+
+    /**
+     * mPDF shapes Burmese (Myanmar) script correctly; DomPDF does not.
+     */
+    private function burmesePdf(string $html, string $fileName)
+    {
+        $defaultConfig = (new ConfigVariables())->getDefaults();
+        $fontDirs = $defaultConfig['fontDir'];
+        $defaultFontConfig = (new FontVariables())->getDefaults();
+        $fontData = $defaultFontConfig['fontdata'];
+
+        $mpdf = new Mpdf([
+            'fontDir' => array_merge($fontDirs, [public_path('fonts')]),
+            'fontdata' => $fontData + [
+                'notosansmyanmar' => [
+                    'R' => 'NotoSansMyanmar-Regular.ttf',
+                    'B' => 'NotoSansMyanmar-Bold.ttf',
+                    'useOTL' => 0xFF,
+                    'useKashida' => 75,
+                ],
+            ],
+            'default_font' => 'notosansmyanmar',
+            'tempDir' => storage_path('app/mpdf'),
+        ]);
+        $mpdf->WriteHTML($html);
+
+        return response($mpdf->Output($fileName, 'S'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+        ]);
     }
 
     private function saveImages(Request $request, Product $product): void

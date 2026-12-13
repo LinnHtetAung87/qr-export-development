@@ -21,7 +21,7 @@ RUN mkdir -p public/fonts \
     && curl -sL -o public/fonts/NotoSansMyanmar-Bold.ttf https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/NotoSansMyanmar/NotoSansMyanmar-Bold.ttf
 
 # Install Laravel dependencies
-RUN composer install --no-dev --optimize-autoloader --verbose
+RUN composer update --no-dev --optimize-autoloader --no-interaction
 
 # Set permissions for Laravel storage
 RUN chown -R www-data:www-data /var/www/html \

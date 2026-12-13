@@ -30,7 +30,7 @@ php artisan db:seed --force || true
 php artisan storage:link || true
 
 # Laravel runtime directories (missing in the image -> session/Blade 500s)
-mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs bootstrap/cache storage/fonts
+mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs bootstrap/cache storage/fonts storage/app/mpdf
 
 chown -R www-data:www-data storage bootstrap/cache database
 

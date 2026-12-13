@@ -7,16 +7,6 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>product-pdf</title>
     <style>
-        @font-face {
-            font-family: 'Noto Sans Myanmar';
-            src: url('{{ public_path('fonts/NotoSansMyanmar-Regular.ttf') }}') format('truetype');
-            font-weight: normal;
-        }
-        @font-face {
-            font-family: 'Noto Sans Myanmar';
-            src: url('{{ public_path('fonts/NotoSansMyanmar-Bold.ttf') }}') format('truetype');
-            font-weight: bold;
-        }
         @keyframes fadeIn {
             from {
                 opacity: 0;
@@ -28,7 +18,7 @@
         }
 
         body {
-            font-family: 'Noto Sans Myanmar', sans-serif;
+            font-family: 'notosansmyanmar', sans-serif;
             background-color: #0056f7;
             margin: 0;
             padding: 0;

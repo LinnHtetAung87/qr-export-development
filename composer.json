@@ -24,6 +24,7 @@
 
         "milon/barcode": "^10.0",
         "mpdf/qrcode": "^1.2",
+        "mpdf/mpdf": "^8.2",
         "ramsey/uuid": "^4.7",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "spatie/laravel-html": "^3.3",

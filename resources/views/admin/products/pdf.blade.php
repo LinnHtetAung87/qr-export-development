@@ -9,18 +9,8 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     </head>
     <style>
-        @font-face {
-            font-family: 'Noto Sans Myanmar';
-            src: url('{{ public_path('fonts/NotoSansMyanmar-Regular.ttf') }}') format('truetype');
-            font-weight: normal;
-        }
-        @font-face {
-            font-family: 'Noto Sans Myanmar';
-            src: url('{{ public_path('fonts/NotoSansMyanmar-Bold.ttf') }}') format('truetype');
-            font-weight: bold;
-        }
         body{
-            font-family: 'Noto Sans Myanmar', sans-serif;
+            font-family: 'notosansmyanmar', sans-serif;
             border-style: double;
         }
         .logo_div{
