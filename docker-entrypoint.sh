@@ -17,6 +17,7 @@ sed -i 's|^LOG_CHANNEL=.*|LOG_CHANNEL=stderr|' .env
 if [ -n "$DATABASE_URL" ]; then
     # Persistent Postgres (Neon) via Render env var
     sed -i 's|^DB_CONNECTION=.*|DB_CONNECTION=pgsql|' .env
+    sed -i 's|^DB_PORT=.*|DB_PORT=5432|' .env
 else
     sed -i 's|^DB_CONNECTION=.*|DB_CONNECTION=sqlite|' .env
     sed -i 's|^DB_DATABASE=.*|DB_DATABASE=/var/www/html/database/database.sqlite|' .env
