@@ -110,7 +110,7 @@ class UserController extends Controller
 
             if ($request->hasFile('profile_photo')) {
                 $imagePath = $request->file('profile_photo')->store('user_photos', 'public');
-                $user->profile_photo_path = $imagePath;
+                $user->profile_image = 'storage/' . $imagePath;
             }
 
 

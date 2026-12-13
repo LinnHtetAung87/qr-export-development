@@ -70,13 +70,9 @@
             <div class="sidebar">
                 <!-- Sidebar user (optional) -->
 
-                <div class="pb-3 mt-3 mb-3 user-panel d-flex">
-                    <div class="image">
-                        <img src="{{ asset('admin/dist/img/passport_photo.jpg') }}" class="img-circle elevation-2"
-
                 <div class="user-panel mt-3 pb-3 mb-3 d-flex">
                     <div class="image">
-                        <img src="{{ asset('admin/dist/img/user2-160x160.jpg') }}" class="img-circle elevation-2"
+                        <img src="{{ asset('admin/dist/img/passport_photo.jpg') }}" class="img-circle elevation-2"
 
                             alt="User Image">
                     </div>
@@ -96,8 +92,6 @@
             <!-- Content Header (Page header) -->
             <section class="content-header">
                 <div class="container-fluid">
-
-                    <div class="mb-2 row">
 
                     <div class="row mb-2">
 

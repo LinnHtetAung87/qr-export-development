@@ -61,7 +61,8 @@
                             <td>{{ $counter++ }}</td>
 
                             <td>
-                                <img src="{{ asset($user->profile_photo_path) }}" class="w-12 h-12 rounded-full">
+                                <img src="{{ $user->profile_image ? asset($user->profile_image) : asset('admin/dist/img/user2-160x160.jpg') }}"
+                                    width="40" class="img-circle elevation-2" alt="">
                             </td>
 
 
