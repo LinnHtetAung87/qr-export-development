@@ -17,8 +17,8 @@ COPY . .
 
 # Burmese font for PDF output (DomPDF embeds it via @font-face)
 RUN mkdir -p public/fonts \
-    && curl -sL -o public/fonts/NotoSansMyanmar-Regular.ttf https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/NotoSansMyanmar/NotoSansMyanmar-Regular.ttf \
-    && curl -sL -o public/fonts/NotoSansMyanmar-Bold.ttf https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/NotoSansMyanmar/NotoSansMyanmar-Bold.ttf
+    && curl -sL -o public/fonts/Padauk-Regular.ttf https://github.com/google/fonts/raw/main/ofl/padauk/Padauk-Regular.ttf \
+    && curl -sL -o public/fonts/Padauk-Bold.ttf https://github.com/google/fonts/raw/main/ofl/padauk/Padauk-Bold.ttf
 
 # Install Laravel dependencies
 RUN composer config policy.advisories.block false \

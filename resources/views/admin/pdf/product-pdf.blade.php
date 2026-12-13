@@ -18,7 +18,7 @@
         }
 
         body {
-            font-family: 'notosansmyanmar', sans-serif;
+            font-family: 'padauk', sans-serif;
             background-color: #0056f7;
             margin: 0;
             padding: 0;

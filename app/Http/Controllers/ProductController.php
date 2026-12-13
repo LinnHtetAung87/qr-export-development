@@ -145,14 +145,14 @@ class ProductController extends Controller
         $mpdf = new Mpdf([
             'fontDir' => array_merge($fontDirs, [public_path('fonts')]),
             'fontdata' => $fontData + [
-                'notosansmyanmar' => [
-                    'R' => 'NotoSansMyanmar-Regular.ttf',
-                    'B' => 'NotoSansMyanmar-Bold.ttf',
+                'padauk' => [
+                    'R' => 'Padauk-Regular.ttf',
+                    'B' => 'Padauk-Bold.ttf',
                     'useOTL' => 0xFF,
                     'useKashida' => 75,
                 ],
             ],
-            'default_font' => 'notosansmyanmar',
+            'default_font' => 'padauk',
             'tempDir' => storage_path('app/mpdf'),
         ]);
         $mpdf->WriteHTML($html);

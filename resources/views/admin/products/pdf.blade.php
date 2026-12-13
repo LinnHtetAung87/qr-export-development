@@ -10,7 +10,7 @@
     </head>
     <style>
         body{
-            font-family: 'notosansmyanmar', sans-serif;
+            font-family: 'padauk', sans-serif;
             border-style: double;
         }
         .logo_div{
