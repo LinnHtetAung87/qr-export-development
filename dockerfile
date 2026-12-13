@@ -15,6 +15,11 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Copy Laravel application files
 COPY . .
 
+# Burmese font for PDF output (DomPDF embeds it via @font-face)
+RUN mkdir -p public/fonts \
+    && curl -sL -o public/fonts/NotoSansMyanmar-Regular.ttf https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/NotoSansMyanmar/NotoSansMyanmar-Regular.ttf \
+    && curl -sL -o public/fonts/NotoSansMyanmar-Bold.ttf https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/NotoSansMyanmar/NotoSansMyanmar-Bold.ttf
+
 # Install Laravel dependencies
 RUN composer install --no-dev --optimize-autoloader --verbose
 

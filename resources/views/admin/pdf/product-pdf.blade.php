@@ -7,6 +7,16 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>product-pdf</title>
     <style>
+        @font-face {
+            font-family: 'Noto Sans Myanmar';
+            src: url('{{ public_path('fonts/NotoSansMyanmar-Regular.ttf') }}') format('truetype');
+            font-weight: normal;
+        }
+        @font-face {
+            font-family: 'Noto Sans Myanmar';
+            src: url('{{ public_path('fonts/NotoSansMyanmar-Bold.ttf') }}') format('truetype');
+            font-weight: bold;
+        }
         @keyframes fadeIn {
             from {
                 opacity: 0;
@@ -18,7 +28,7 @@
         }
 
         body {
-            font-family: 'Arial', sans-serif;
+            font-family: 'Noto Sans Myanmar', sans-serif;
             background-color: #0056f7;
             margin: 0;
             padding: 0;
@@ -73,7 +83,7 @@
 
 <body>
     <div class="container">
-        <h1 class="animate__animated animate__fadeInDown">List of Product</h1>
+        <h1 class="animate__animated animate__fadeInDown">ပစ္စည်းစာရင်း</h1>
         <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
 
             tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
@@ -92,13 +102,13 @@
         <table class="table table-striped">
             <thead>
                 <tr>
-                    <th>No.</th>
+                    <th>စဉ်</th>
                     <th colspan="2">ID</th>
-                    <th colspan="2">Name</th>
-                    <th colspan="2">Price</th>
+                    <th colspan="2">အမည်</th>
+                    <th colspan="2">စျေးနှုန်း</th>
                     <th colspan="2">QR Code</th>
-                    <th colspan="2">Created At</th>
-                    <th colspan="2">Updated At</th>
+                    <th colspan="2">ဖန်တီးသည့်ရက်</th>
+                    <th colspan="2">ပြင်ဆင်သည့်ရက်</th>
                 </tr>
             </thead>
             <tbody>
