@@ -74,12 +74,41 @@
 
 
 
+                                <div class="col-lg-12">
+                                    <div class="form-group">
+                                        <label for="images" class="form-label">Product Images</label>
+                                        <input type="file" name="images[]" id="images" class="form-control"
+                                            accept="image/*" multiple>
+                                        <small class="text-muted">You can select multiple images.</small>
+                                        @error('images.*')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="card-footer">
                             <button type="submit" id="submit" class="btn btn-primary float-right">Save</button>
                         </div>
                     </form>
+                    @if ($data->productImages->count())
+                        <div class="card-body">
+                            <label class="form-label">Current Images</label>
+                            <div class="row">
+                                @foreach ($data->productImages as $img)
+                                    <div class="col-lg-3 text-center mb-3">
+                                        <img src="{{ asset('storage/' . $img->image) }}" class="img-fluid img-thumbnail" alt="">
+                                        <div class="mt-1">
+                                            <a href="{{ route('admin.remove.image', $img->id) }}"
+                                                class="btn btn-sm btn-danger"
+                                                onclick="return confirm('Remove this image?')">Remove</a>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
                 </div>
             </div>
         </div>

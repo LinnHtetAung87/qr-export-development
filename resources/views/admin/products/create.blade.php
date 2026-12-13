@@ -79,6 +79,17 @@
 
 
 
+                                <div class="col-lg-12">
+                                    <div class="form-group">
+                                        <label for="images" class="form-label">Product Images</label>
+                                        <input type="file" name="images[]" id="images" class="form-control"
+                                            accept="image/*" multiple>
+                                        <small class="text-muted">You can select multiple images.</small>
+                                        @error('images.*')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="card-footer">
