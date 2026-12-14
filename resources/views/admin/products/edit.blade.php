@@ -131,7 +131,7 @@
                             <div class="row">
                                 @foreach ($data->productImages as $img)
                                     <div class="col-lg-3 text-center mb-3">
-                                        <img src="{{ asset('storage/' . $img->image) }}" class="img-fluid img-thumbnail" alt="">
+                                        <img src="{{ $img->url }}" class="img-fluid img-thumbnail" alt="">
                                         <div class="mt-1">
                                             <a href="{{ route('admin.remove.image', $img->id) }}"
                                                 class="btn btn-sm btn-danger"

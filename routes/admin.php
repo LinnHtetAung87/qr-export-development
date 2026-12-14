@@ -48,6 +48,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
         Route::post('/products-import-csv',[ProductController::class,'importCsv'])->name('product.import');
         Route::post('/products-labels',[ProductController::class,'labels'])->name('product.labels');
         Route::get('/remove-external-img/{id}',[ProductController::class,'removeImage'])->name('remove.image');
+        // DB-stored product images (base64 in product_images.image_data);
+        // falls back to the legacy public-disk file for old rows.
+        Route::get('/product-images/{id}',[ProductController::class,'showImage'])->name('product-image.show');
     });
 
     // User/role/permission administration and activity log: admin only

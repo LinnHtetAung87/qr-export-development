@@ -62,7 +62,7 @@
                                 <td>{{ $data->firstItem() + $index }}</td>
                                 <td>
                                     @if ($product->productImages->first())
-                                        <img src="{{ asset('storage/' . $product->productImages->first()->image) }}" width="60" class="img-thumbnail" alt="">
+                                        <img src="{{ $product->productImages->first()->url }}" width="60" class="img-thumbnail" alt="">
                                     @else
                                         <span class="text-muted">No image</span>
                                     @endif

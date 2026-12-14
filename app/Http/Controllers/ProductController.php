@@ -27,7 +27,14 @@ class ProductController extends Controller
     }
     public function index(Request $request)
     {
-        $query = Product::with(['productImages', 'category', 'subCategory', 'collection']);
+        // Exclude the large image_data column; image_mime alone tells
+        // the view URL accessor to use the DB serving route.
+        $query = Product::with([
+            'productImages' => function ($q) {
+                $q->select('id', 'product_id', 'image', 'image_mime');
+            },
+            'category', 'subCategory', 'collection',
+        ]);
         if ($request->filled('search')) {
             $term = '%' . $request->search . '%';
             $query->where(function ($q) use ($term) {
@@ -156,7 +163,9 @@ class ProductController extends Controller
 
     public function edit($uuid)
     {
-        $data = Product::with('productImages')->where('uuid', $uuid)->firstOrFail();
+        $data = Product::with(['productImages' => function ($q) {
+            $q->select('id', 'product_id', 'image', 'image_mime');
+        }])->where('uuid', $uuid)->firstOrFail();
         $categories = Category::orderBy('name')->get();
         $subCategories = SubCategory::orderBy('name')->get();
         $collections = Collection::orderBy('name')->get();
@@ -195,12 +204,16 @@ class ProductController extends Controller
 
     public function destroy($uuid)
     {
-        $product = Product::with('productImages')->where('uuid', $uuid)->first();
+        $product = Product::with(['productImages' => function ($q) {
+            $q->select('id', 'product_id', 'image', 'image_mime');
+        }])->where('uuid', $uuid)->first();
         if (! $product) {
             return redirect()->route('admin.product.index')->with('error', 'Product not found!');
         }
         foreach ($product->productImages as $image) {
-            Storage::disk('public')->delete($image->image);
+            // DB-stored images are removed with their row (cascade);
+            // only legacy rows have a file on disk to clean up.
+            $this->deleteLegacyImageFile($image);
         }
         $name = $product->name;
         $product->delete();
@@ -211,11 +224,66 @@ class ProductController extends Controller
 
     public function removeImage($id)
     {
-        $image = ProductImage::findOrFail($id);
-        Storage::disk('public')->delete($image->image);
+        // Skip selecting image_data; it is not needed to delete the row.
+        $image = ProductImage::select('id', 'product_id', 'image', 'image_mime')
+            ->findOrFail($id);
+        $this->deleteLegacyImageFile($image);
         $image->delete();
 
         return back()->with('success', 'Image removed successfully.');
+    }
+
+    /**
+     * Serve a product image by id. New uploads are decoded from the
+     * base64 payload stored in the database; rows created before the
+     * image_data migration fall back to their file on the public
+     * disk. Behind the same admin|editor role as the rest of this
+     * controller (constructor middleware), so <img> tags in the
+     * admin views work via the session cookie.
+     */
+    public function showImage($id)
+    {
+        $image = ProductImage::findOrFail($id);
+
+        if (! empty($image->image_data)) {
+            $binary = base64_decode($image->image_data, true);
+            if ($binary === false || $binary === '') {
+                abort(404);
+            }
+            $mime = $image->image_mime ?: 'application/octet-stream';
+            if (! str_starts_with($mime, 'image/')) {
+                $mime = 'application/octet-stream';
+            }
+            // A row's bytes never change (a new upload is a new row),
+            // so the response can be cached hard, keyed by ETag.
+            $etag = '"' . hash('sha256', $image->image_data) . '"';
+            $headers = [
+                'Content-Type' => $mime,
+                'Content-Length' => strlen($binary),
+                'Content-Disposition' => 'inline; filename="' . basename((string) $image->image) . '"',
+                'Cache-Control' => 'private, max-age=31536000, immutable',
+                'ETag' => $etag,
+                'X-Content-Type-Options' => 'nosniff',
+                // Neutralises script in uploaded SVGs opened directly.
+                'Content-Security-Policy' => "default-src 'none'; sandbox",
+            ];
+            if (request()->header('If-None-Match') === $etag) {
+                return response('', 304, $headers);
+            }
+
+            return response($binary, 200, $headers);
+        }
+
+        // Legacy row: image holds a path on the public disk.
+        if ($image->image && Storage::disk('public')->exists($image->image)) {
+            return Storage::disk('public')->response($image->image, null, [
+                'Cache-Control' => 'private, max-age=86400',
+                'X-Content-Type-Options' => 'nosniff',
+                'Content-Security-Policy' => "default-src 'none'; sandbox",
+            ]);
+        }
+
+        abort(404);
     }
 
     public function generatePDF($uuid)
@@ -276,17 +344,47 @@ class ProductController extends Controller
         ]);
     }
 
+    /**
+     * Store uploaded images in the database (base64 + mime) instead
+     * of the ephemeral container disk, so they survive redeploys.
+     * Used by both store() and update(). The `image` column keeps a
+     * generated filename for display/download naming; no file is
+     * written to disk for new uploads.
+     */
     private function saveImages(Request $request, Product $product): void
     {
         if (! $request->hasFile('images')) {
             return;
         }
         foreach ($request->file('images') as $file) {
-            $path = $file->store('products', 'public');
+            if (! $file->isValid()) {
+                continue;
+            }
+            $contents = file_get_contents($file->getRealPath());
+            if ($contents === false || $contents === '') {
+                continue;
+            }
+            $extension = $file->guessExtension()
+                ?: $file->getClientOriginalExtension()
+                ?: 'bin';
+            $extension = preg_replace('/[^A-Za-z0-9]/', '', $extension) ?: 'bin';
             ProductImage::create([
                 'product_id' => $product->id,
-                'image' => $path,
+                'image' => 'products/' . Uuid::uuid4()->toString() . '.' . strtolower($extension),
+                'image_data' => base64_encode($contents),
+                'image_mime' => $file->getMimeType() ?: 'application/octet-stream',
             ]);
+        }
+    }
+
+    /**
+     * Delete the on-disk file for a legacy (pre-image_data) row.
+     * DB-stored rows have no file; deleting their row is enough.
+     */
+    private function deleteLegacyImageFile(ProductImage $image): void
+    {
+        if (! $image->hasStoredData() && $image->image) {
+            Storage::disk('public')->delete($image->image);
         }
     }
 
