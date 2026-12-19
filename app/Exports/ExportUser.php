@@ -5,7 +5,7 @@ namespace App\Exports;
 use App\Models\User;
 use Maatwebsite\Excel\Concerns\FromCollection;
 
-class ExportUser implements 
+class ExportUser implements FromCollection
 {
     /**
     * @return \Illuminate\Support\Collection
