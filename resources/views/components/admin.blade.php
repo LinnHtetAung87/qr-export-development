@@ -54,7 +54,9 @@
 
 
     @yield('css')
-</head>
+        <link rel="stylesheet" href="{{ asset('loaders.css') }}">
+        <script src="{{ asset('loaders.js') }}" defer></script>
+    </head>
 
 <body class="hold-transition sidebar-mini layout-fixed {{ Auth::user()->mode }}-mode">
 

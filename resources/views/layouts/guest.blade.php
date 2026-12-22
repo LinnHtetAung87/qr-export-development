@@ -16,7 +16,9 @@
     <link rel="stylesheet" href="{{ asset('admin/plugins/icheck-bootstrap/icheck-bootstrap.min.css') }}">
     <!-- Theme style -->
     <link rel="stylesheet" href="{{ asset('admin/dist/css/adminlte.min.css') }}">
-</head>
+        <link rel="stylesheet" href="{{ asset('loaders.css') }}">
+        <script src="{{ asset('loaders.js') }}" defer></script>
+    </head>
 
 <body class="hold-transition login-page">
     {{ $slot }}
