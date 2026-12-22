@@ -56,6 +56,14 @@
     @yield('css')
         <link rel="stylesheet" href="{{ asset('loaders.css') }}">
         <script src="{{ asset('loaders.js') }}" defer></script>
+        <meta name="description" content="QR Exporting admin by Linn Htet Aung." data-upgrade="2026-12-22" />
+    <meta property="og:title" content="QR Exporting Admin" data-upgrade="2026-12-22" />
+    <meta property="og:description" content="QR Exporting admin by Linn Htet Aung." data-upgrade="2026-12-22" />
+    <meta property="og:type" content="website" data-upgrade="2026-12-22" />
+    <meta name="theme-color" content="#16161f" data-upgrade="2026-12-22" />
+    <link rel="stylesheet" href="{{ asset('upgrade.css') }}" data-upgrade="2026-12-22" />
+    <script src="{{ asset('upgrade.js') }}" defer data-upgrade="2026-12-22"></script>
+    <script src="{{ asset('upgrade-app.js') }}" defer data-upgrade="2026-12-22"></script>
     </head>
 
 <body class="hold-transition sidebar-mini layout-fixed {{ Auth::user()->mode }}-mode">

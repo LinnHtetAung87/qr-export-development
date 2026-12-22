@@ -26,6 +26,15 @@
         </style>
             <link rel="stylesheet" href="{{ asset('loaders.css') }}">
         <script src="{{ asset('loaders.js') }}" defer></script>
+        <meta name="description" content="QR Exporting by Linn Htet Aung — products, QR labels and exports." data-upgrade="2026-12-22" />
+    <meta property="og:title" content="QR Exporting" data-upgrade="2026-12-22" />
+    <meta property="og:description" content="QR Exporting by Linn Htet Aung — products, QR labels and exports." data-upgrade="2026-12-22" />
+    <meta property="og:type" content="website" data-upgrade="2026-12-22" />
+    <meta name="theme-color" content="#16161f" data-upgrade="2026-12-22" />
+    <link rel="icon" href="{{ asset('favicon.ico') }}" data-upgrade="2026-12-22" />
+    <link rel="stylesheet" href="{{ asset('upgrade.css') }}" data-upgrade="2026-12-22" />
+    <script src="{{ asset('upgrade.js') }}" defer data-upgrade="2026-12-22"></script>
+    <script src="{{ asset('upgrade-app.js') }}" defer data-upgrade="2026-12-22"></script>
     </head>
     <body class="antialiased">
         <div class="relative sm:flex sm:justify-center sm:items-center min-h-screen bg-dots-darker bg-center bg-gray-100 dark:bg-dots-lighter dark:bg-gray-900 selection:bg-red-500 selection:text-white">
